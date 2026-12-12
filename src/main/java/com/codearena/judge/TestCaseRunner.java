@@ -16,6 +16,10 @@ public final class TestCaseRunner {
     private TestCaseRunner() {
     }
 
+    /**
+     * Runs the compiled program once, feeding the test case input to stdin,
+     * and compares its stdout with the expected output.
+     */
     public static TestCaseResult run(TestCase tc, Path workingDir, String language) {
         long startTime = System.currentTimeMillis();
         String expectedOutput = tc.getExpected();
@@ -38,6 +42,7 @@ public final class TestCaseRunner {
             stdoutReader.start();
             stderrReader.start();
 
+            // 5 second time limit per test case; anything slower is a TLE.
             boolean finished = process.waitFor(5, TimeUnit.SECONDS);
             if (!finished) {
                 process.destroyForcibly();
@@ -78,6 +83,7 @@ public final class TestCaseRunner {
         return new String[]{"java", "-cp", ".", "Solution"};
     }
 
+    // Ignore line-ending differences (Windows vs Unix) and leading/trailing whitespace.
     private static String normalizeForComparison(String value) {
         if (value == null) {
             return "";

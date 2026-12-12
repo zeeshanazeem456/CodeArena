@@ -7,6 +7,8 @@ import java.util.concurrent.TimeUnit;
 
 final class PythonRuntime {
 
+    // Python launchers to try, in order: "python", then "python3", then the
+    // Windows "py -3" launcher. The first that answers --version is used.
     private static final List<List<String>> CANDIDATES = List.of(
             List.of("python"),
             List.of("python3"),

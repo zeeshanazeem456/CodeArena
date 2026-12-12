@@ -8,6 +8,10 @@ public enum Verdict {
     RE,
     MLE;
 
+    /**
+     * Severity used to pick the overall verdict: the highest value across all
+     * test cases wins, so one CE or RE outranks any number of WAs.
+     */
     public int priority() {
         return switch (this) {
             case CE -> 5;
@@ -41,6 +45,7 @@ public enum Verdict {
         };
     }
 
+    // A compile error means no test case can run, so judging stops right away.
     public boolean isTerminal() {
         return this == CE;
     }
