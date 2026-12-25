@@ -11,6 +11,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * Compiles a submission and runs it against a problem's test cases,
+ * then saves the overall verdict and total runtime.
+ */
 public class JudgeEngine {
 
     private final TestCaseDAO testCaseDAO;
@@ -26,6 +30,12 @@ public class JudgeEngine {
         return runSubmission(submission, false);
     }
 
+    /**
+     * Judges one submission.
+     *
+     * @param sampleOnly when true, only the sample test cases run and nothing is
+     *                   saved to the database (used for the "Run" button).
+     */
     public Verdict runSubmission(Submission submission, boolean sampleOnly) {
         long totalRuntimeMs = 0L;
 
@@ -33,6 +43,8 @@ public class JudgeEngine {
             if (!sampleOnly && submission.getId() == 0) {
                 submissionDAO.save(submission);
             } else if (sampleOnly && submission.getId() == 0) {
+                // Sample runs are not saved, so give them a temporary id that only
+                // names their sandbox folder.
                 submission.setId((int) (System.nanoTime() & 0x7fffffff));
             }
 
@@ -64,6 +76,7 @@ public class JudgeEngine {
                 currentResults.add(result);
                 totalRuntimeMs += result.getRuntimeMs();
 
+                // Keep the most severe verdict seen so far (see Verdict.priority()).
                 if (result.getVerdict().priority() > overallVerdict.priority()) {
                     overallVerdict = result.getVerdict();
                 }
@@ -89,6 +102,7 @@ public class JudgeEngine {
             }
             return Verdict.RE;
         } finally {
+            // Always delete the temp folder, whatever the outcome.
             Sandbox.cleanup(submission.getId());
         }
     }
@@ -114,6 +128,7 @@ public class JudgeEngine {
         processBuilder.redirectErrorStream(true);
 
         Process process = processBuilder.start();
+        // Drain the compiler's output so a full pipe buffer can't block the process.
         Thread outputDrainer = new Thread(() -> {
             try (var stream = process.getInputStream()) {
                 stream.transferTo(OutputStream.nullOutputStream());

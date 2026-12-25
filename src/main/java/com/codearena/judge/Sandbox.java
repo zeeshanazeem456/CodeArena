@@ -9,6 +9,10 @@ import java.util.Comparator;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+/**
+ * Gives each submission its own temp folder (tmpdir/codearena/<submissionId>)
+ * to hold the source file and compiled output.
+ */
 public final class Sandbox {
 
     private static final Logger LOGGER = Logger.getLogger(Sandbox.class.getName());
@@ -37,6 +41,7 @@ public final class Sandbox {
             return;
         }
 
+        // Delete deepest paths first so each folder is empty before it is removed.
         try (var pathStream = Files.walk(directory)) {
             pathStream.sorted(Comparator.reverseOrder()).forEach(path -> {
                 try {

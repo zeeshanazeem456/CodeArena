@@ -1,5 +1,10 @@
 package com.codearena.util;
 
+/**
+ * XP rewards and rank titles.
+ * Ranks: Novice < 500 <= Apprentice < 1500 <= Warrior < 3500 <= Elite
+ *        < 7000 <= Champion < 12000 <= Legend.
+ */
 public final class XPCalculator {
 
     private XPCalculator() {
@@ -61,6 +66,7 @@ public final class XPCalculator {
         if (xp < 12000) {
             return 12000;
         }
+        // Already Legend: there is no higher rank, so the threshold is the current XP.
         return xp;
     }
 }
